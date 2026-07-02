@@ -7,17 +7,53 @@ const https = require('https');
 
 const app = express();
 const port = 4350;
-const version = '1.0.3';
+const version = '1.0.4';
 
 const fileList = [];
 const pickedFiles = [];
 const pickedLocations = [];
 
+function readFirstExistingFile(candidatePaths) {
+    for (const candidatePath of candidatePaths) {
+        const absolutePath = path.join(__dirname, candidatePath);
+        if (fs.existsSync(absolutePath)) {
+            return fs.readFileSync(absolutePath);
+        }
+    }
+
+    throw new Error(`None of the following certificate files were found: ${candidatePaths.join(', ')}`);
+}
+
+function readFirstExistingFileOrNull(candidatePaths) {
+    for (const candidatePath of candidatePaths) {
+        const absolutePath = path.join(__dirname, candidatePath);
+        if (fs.existsSync(absolutePath)) {
+            return fs.readFileSync(absolutePath);
+        }
+    }
+
+    return null;
+}
+
 //SSL
 const sslOptions = {
-    key: fs.readFileSync(path.join(__dirname, './secret/private_key.key')),
-    cert: fs.readFileSync(path.join(__dirname, './secret/ssl_certificate.cer')),
-    ca: fs.readFileSync(path.join(__dirname, './secret/certificate_INTERMEDIATE.cer'))
+    key: readFirstExistingFile([
+        './secret/_.bcnlab.org_private_key.key',
+        './secret/private_key.key'
+    ]),
+    cert: readFirstExistingFile([
+        './secret/bcnlab.org_ssl_certificate.cer',
+        './secret/ssl_certificate.cer'
+    ]),
+    ca: [
+        readFirstExistingFile([
+            './secret/intermediate1.cer',
+            './secret/certificate_INTERMEDIATE.cer'
+        ]),
+        readFirstExistingFileOrNull([
+            './secret/intermediate2.cer'
+        ])
+    ].filter(Boolean)
 };
 
 //SERVER
