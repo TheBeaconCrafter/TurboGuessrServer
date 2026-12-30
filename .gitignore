@@ -128,6 +128,6 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
-output/dailyset.json
-output/lastsaved.txt
+output/
 secret/*
+.DS_Store
